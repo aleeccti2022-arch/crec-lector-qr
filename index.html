@@ -380,7 +380,50 @@ function procesarQR(
       return;
 
     }
+/************************************************************
+ * DEVOLVER FOLIO A ASISTENCIA
+ ************************************************************/
 
+if (
+  window.opener &&
+  !window.opener.closed
+) {
+
+  window.opener.postMessage(
+    {
+      tipo: 'CREC_QR',
+      folio: folio
+    },
+    '*'
+  );
+
+
+  /*
+   * Cerrar el lector después
+   * de entregar el folio.
+   */
+
+  window.close();
+
+
+} else {
+
+  /*
+   * Si el navegador no permite
+   * cerrar esta ventana, mostramos
+   * el folio.
+   */
+
+  document
+    .getElementById(
+      'mensaje'
+    )
+    .innerText =
+      'QR leído correctamente: ' +
+      folio +
+      '. Regresa a la aplicación.';
+
+}
 
     /*
      * Regresar a la aplicación
