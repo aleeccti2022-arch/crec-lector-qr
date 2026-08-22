@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>
+    CREC - Lector QR
+  </title>
+
+
+  <script
+    src="https://unpkg.com/html5-qrcode"
+  ></script>
+
+
+  <style>
+
+    * {
+      box-sizing: border-box;
+    }
+
+
+    body {
+
+      margin: 0;
+
+      padding: 20px;
+
+      font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+      background:
+        #f4f6f8;
+
+    }
+
+
+    .contenedor {
+
+      max-width: 500px;
+
+      margin:
+        20px auto;
+
+      background:
+        white;
+
+      border-radius:
+        15px;
+
+      padding:
+        20px;
+
+      box-shadow:
+        0 4px 15px
+        rgba(0,0,0,0.15);
+
+    }
+
+
+    h1 {
+
+      text-align:
+        center;
+
+      font-size:
+        24px;
+
+    }
+
+
+    .mensaje {
+
+      text-align:
+        center;
+
+      padding:
+        12px;
+
+      margin-bottom:
+        15px;
+
+      border-radius:
+        8px;
+
+      background:
+        #e8f1f8;
+
+    }
+
+
+    #reader {
+
+      width:
+        100%;
+
+    }
+
+
+    button {
+
+      width:
+        100%;
+
+      padding:
+        14px;
+
+      margin-top:
+        15px;
+
+      border:
+        none;
+
+      border-radius:
+        8px;
+
+      font-size:
+        16px;
+
+      font-weight:
+        bold;
+
+      cursor:
+        pointer;
+
+    }
+
+
+    #volver {
+
+      background:
+        #6c757d;
+
+      color:
+        white;
+
+    }
+
+  </style>
+
+</head>
+
+
+<body>
+
+
+<div class="contenedor">
+
+
+  <h1>
+    📷 Lector QR
+  </h1>
+
+
+  <div
+    id="mensaje"
+    class="mensaje"
+  >
+    Presiona iniciar para activar
+    la cámara.
+  </div>
+
+
+  <div id="reader"></div>
+
+
+  <button
+    onclick="iniciarLector()"
+  >
+    📷 INICIAR CÁMARA
+  </button>
+
+
+  <button
+    id="volver"
+    onclick="volver()"
+  >
+    ← VOLVER
+  </button>
+
+
+</div>
+
+
+<script>
+
+
+let lector = null;
+
+let escaneado = false;
+
+
+/*
+ * INICIAR LECTOR
+ */
+
+function iniciarLector() {
+
+
+  const mensaje =
+    document.getElementById(
+      'mensaje'
+    );
+
+
+  mensaje.innerText =
+    'Solicitando acceso a la cámara...';
+
+
+  lector =
+    new Html5Qrcode(
+      'reader'
+    );
+
+
+  lector.start(
+
+    {
+      facingMode:
+        'environment'
+    },
+
+    {
+      fps: 10,
+
+      qrbox: {
+        width: 250,
+        height: 250
+      }
+
+    },
+
+    function(
+      textoQR
+    ) {
+
+      if (
+        escaneado
+      ) {
+
+        return;
+
+      }
+
+
+      escaneado =
+        true;
+
+
+      mensaje.innerText =
+        'QR detectado: ' +
+        textoQR;
+
+
+      lector
+        .stop()
+
+        .then(
+          function() {
+
+            procesarQR(
+              textoQR
+            );
+
+          }
+        )
+
+        .catch(
+          function(error) {
+
+            console.error(
+              error
+            );
+
+            procesarQR(
+              textoQR
+            );
+
+          }
+        );
+
+    },
+
+    function(error) {
+
+      /*
+       * Errores normales durante
+       * la búsqueda del QR.
+       */
+
+    }
+
+  )
+
+  .then(
+    function() {
+
+      mensaje.innerText =
+        'Cámara activa. Apunta al código QR.';
+
+    }
+  )
+
+  .catch(
+    function(error) {
+
+      console.error(
+        error
+      );
+
+
+      mensaje.innerText =
+        'No se pudo activar la cámara: ' +
+        error;
+
+    }
+  );
+
+}
+
+
+/*
+ * PROCESAR QR
+ */
+
+function procesarQR(
+  textoQR
+) {
+
+
+  /*
+   * El QR contiene una URL
+   * de la aplicación.
+   *
+   * Buscamos el parámetro
+   * "folio".
+   */
+
+  try {
+
+
+    const url =
+      new URL(
+        textoQR
+      );
+
+
+    const folio =
+      url.searchParams
+        .get(
+          'folio'
+        );
+
+
+    if (
+      !folio
+    ) {
+
+      document
+        .getElementById(
+          'mensaje'
+        )
+        .innerText =
+          'El QR no contiene un folio válido.';
+
+
+      escaneado =
+        false;
+
+
+      return;
+
+    }
+
+
+    /*
+     * Regresar a la aplicación
+     * de asistencia.
+     */
+
+    const asistencia =
+      'https://script.google.com/macros/s/AKfycbwvd7fg8-01qwsd2wL6peGO0PoFwII3wmS-aLMFLdGEPljr30KAAAdgi4hpjZu1UU3UpQ/exec'
+      +
+      '?folio='
+      +
+      encodeURIComponent(
+        folio
+      );
+
+
+    window.location.href =
+      asistencia;
+
+
+  }
+
+  catch(error) {
+
+
+    console.error(
+      error
+    );
+
+
+    document
+      .getElementById(
+        'mensaje'
+      )
+      .innerText =
+        'El contenido del QR no es válido.';
+
+
+    escaneado =
+      false;
+
+  }
+
+}
+
+
+/*
+ * VOLVER
+ */
+
+function volver() {
+
+  window.history.back();
+
+}
+
+
+</script>
+
+
+</body>
+
+</html>
