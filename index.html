@@ -488,7 +488,43 @@ if (
 
 function volver() {
 
-  window.history.back();
+  /*
+   * Detener la cámara antes de salir.
+   */
+
+  if (stream) {
+
+    stream
+      .getTracks()
+      .forEach(
+        function(track) {
+
+          track.stop();
+
+        }
+      );
+
+    stream = null;
+
+  }
+
+
+  /*
+   * Regresar a ASISTENCIA.
+   */
+
+  if (
+    window.opener &&
+    !window.opener.closed
+  ) {
+
+    window.close();
+
+  } else {
+
+    window.history.back();
+
+  }
 
 }
 window.addEventListener(
