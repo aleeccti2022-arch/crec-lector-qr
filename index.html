@@ -491,7 +491,19 @@ function volver() {
   window.history.back();
 
 }
+window.addEventListener(
+  'load',
+  function() {
 
+    /*
+     * Intentar iniciar automáticamente
+     * la cámara al abrir el lector.
+     */
+
+    iniciarLector();
+
+  }
+);
 
 </script>
 
