@@ -489,29 +489,49 @@ if (
 function volver() {
 
   /*
-   * Detener la cámara antes de salir.
+   * Detener el lector QR si está activo.
    */
 
-  if (stream) {
+  if (lector) {
 
-    stream
-      .getTracks()
-      .forEach(
-        function(track) {
+    lector
+      .stop()
+      .then(
+        function() {
 
-          track.stop();
+          lector.clear();
+
+          cerrarVentanaLector();
+
+        }
+      )
+      .catch(
+        function(error) {
+
+          console.error(
+            'Error al detener lector:',
+            error
+          );
+
+          cerrarVentanaLector();
 
         }
       );
 
-    stream = null;
+  } else {
+
+    cerrarVentanaLector();
 
   }
 
+}
 
-  /*
-   * Regresar a ASISTENCIA.
-   */
+
+/************************************************************
+ * CERRAR LECTOR
+ ************************************************************/
+
+function cerrarVentanaLector() {
 
   if (
     window.opener &&
