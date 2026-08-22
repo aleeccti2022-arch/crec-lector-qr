@@ -387,18 +387,30 @@ function procesarQR(
      * de asistencia.
      */
 
-    const asistencia =
-      'https://script.google.com/macros/s/AKfycbwvd7fg8-01qwsd2wL6peGO0PoFwII3wmS-aLMFLdGEPljr30KAAAdgi4hpjZu1UU3UpQ/exec'
-      +
-      '?folio='
-      +
-      encodeURIComponent(
-        folio
-      );
+    if (
+  window.opener &&
+  !window.opener.closed
+) {
 
+  window.opener.postMessage(
+    {
+      tipo: 'CREC_QR',
+      folio: folio
+    },
+    'https://script.google.com'
+  );
 
-    window.location.href =
-      asistencia;
+  window.close();
+
+} else {
+
+  document
+    .getElementById('mensaje')
+    .innerText =
+      'QR leído: ' + folio +
+      '. Regresa a la aplicación de asistencia.';
+
+}
 
 
   }
